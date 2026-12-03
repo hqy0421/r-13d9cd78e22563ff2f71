@@ -1,6 +1,11 @@
 export type Position = { latitude: number; longitude: number };
 export type Cell = { id: string; stratumId: string; eastM: number; northM: number };
-export type Stratum = { id: string; label: string; weight: number };
+/**
+ * A survey layer (stratum). `weight` is the configured combine weight used by
+ * the original point estimate. `area` is the planned layer area in square
+ * metres; field-measured areas always take precedence over it.
+ */
+export type Stratum = { id: string; label: string; weight: number; area?: number };
 export type Quadrat = {
   id: string;
   label: string;
@@ -33,8 +38,8 @@ export function visitLayout(plan: SurveyPlan, visitId: string) {
 export const FIELD_PLAN: SurveyPlan = {
   id: 'ridge-training-1',
   strata: [
-    { id: 'edge', label: 'Edge', weight: 0.4 },
-    { id: 'inner', label: 'Interior', weight: 0.6 },
+    { id: 'edge', label: 'Edge', weight: 0.4, area: 40 },
+    { id: 'inner', label: 'Interior', weight: 0.6, area: 60 },
   ],
   quadrats: [
     {

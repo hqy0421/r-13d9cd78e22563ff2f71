@@ -125,6 +125,21 @@ function describe(row: Row, visitSites: ReadonlyMap<string, string>): HistoryEnt
         details: [`Selected ${chosenId}`, reason, `Reviewed ${observationIds.join(', ')}`],
       };
     }
+    case 'area': {
+      const { visitId, stratumId, area, measuredBy, batchId, enteredAt, note } = event.data;
+      return {
+        ...base,
+        visitId,
+        quadratId: visitSites.get(visitId),
+        actor: measuredBy,
+        date: enteredAt,
+        title: 'Stratum area measured',
+        details: [
+          `${stratumId} · ${area} m² · batch ${batchId}`,
+          ...(note ? [note] : []),
+        ],
+      };
+    }
     case 'archive': {
       const { coverage, throughRevision, createdAt } = event.data;
       return {

@@ -16,6 +16,7 @@ import { LayoutScreen } from './src/ui/layout';
 import { EvidenceScreen } from './src/ui/evidence';
 import { CalibrationScreen } from './src/ui/calibration';
 import { CampaignScreen } from './src/ui/campaign';
+import { BoardScreen } from './src/ui/board';
 import { DirectoryScreen } from './src/ui/directory';
 import { InspectionScreen } from './src/ui/inspection';
 import { palette, ui } from './src/ui/theme';
@@ -23,6 +24,7 @@ import { palette, ui } from './src/ui/theme';
 const tabs = ['Origin', 'Sample', 'Review', 'Archive', 'Tools'] as const;
 const tools = [
   { id: 'worklist', label: 'Worklist' },
+  { id: 'board', label: 'Field board' },
   { id: 'layout', label: 'Layout' },
   { id: 'evidence', label: 'Evidence' },
   { id: 'calibration', label: 'Calibration' },
@@ -166,6 +168,8 @@ function FieldNotebook() {
               onChange={(id) => { setTool(id); setNotice(''); }} />
           </Panel>
           {tool === 'worklist' && <OperationsScreen state={snapshot} plan={journal.plan} onOpen={openVisit} />}
+          {tool === 'board' && <BoardScreen state={snapshot} plan={journal.plan} journal={journal}
+            visitId={visitId} busy={busy} onRun={run} onRefresh={() => { void reload(); }} onError={setNotice} />}
           {tool === 'layout' && <LayoutScreen key={visitId} state={snapshot} plan={journal.plan} visitId={visitId}
             onError={setNotice} onSample={(id) => { setInitialCell(id); setTab('Sample'); }} />}
           {tool === 'evidence' && <EvidenceScreen key={visitId} state={snapshot} rows={snapshot.rows} plan={journal.plan}

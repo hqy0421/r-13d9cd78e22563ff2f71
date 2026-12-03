@@ -2,4 +2,8 @@ node_modules/
 .expo/
 dist/
 coverage/
+# The coverage domain module lives under src/coverage and must stay tracked;
+# the broad `coverage/` rule above only targets coverage-report output.
+!src/coverage/
+!src/coverage/**
 *.log

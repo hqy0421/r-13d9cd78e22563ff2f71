@@ -1,6 +1,7 @@
 import { visitLayout, type SurveyPlan } from '../design/plan';
 import type { Snapshot } from '../journal/survey';
 import { evaluateVisit } from '../review/decisions';
+import { calculateCoverageRange } from '../coverage/range';
 import type { Observer, Taxonomy } from '../taxonomy/register';
 import type { Observation } from '../observations/readings';
 
@@ -95,6 +96,28 @@ export function inspectVisit({ plan, state, visitId, roster, registers }: CheckC
         message: `Unresolved differences affect ${cell.conflictTaxa.join(', ')}.`,
         references: cell.observations.map((observation) => observation.id),
         cellId: cell.cellId,
+      });
+    }
+  }
+
+  const rangeReport = calculateCoverageRange(plan, visitId, observations, decisions, state.areas);
+  for (const taxon of rangeReport.species) {
+    if (!taxon.largestHasSample) {
+      const largestLayer = taxon.strata.find((layer) => layer.stratumId === taxon.largestStratumId);
+      issues.push({
+        code: 'largest-stratum-unsampled',
+        area: 'field',
+        severity: 'attention',
+        message: `The largest layer ${taxon.largestLabel} still has no effective ${taxon.taxonId} sample, so the whole-quadrat report keeps the ${taxon.low.toFixed(1)}–${taxon.high.toFixed(1)}% possible range.`,
+        references: largestLayer?.samples.map((sample) => sample.observationId) ?? [],
+      });
+    } else if (taxon.width > 1e-9) {
+      issues.push({
+        code: 'coverage-range-open',
+        area: 'field',
+        severity: 'advisory',
+        message: `${taxon.taxonId} coverage is a possible ${taxon.low.toFixed(1)}–${taxon.high.toFixed(1)}% range while ${taxon.unsampledStrata.join(', ')} lack effective samples.`,
+        references: [],
       });
     }
   }

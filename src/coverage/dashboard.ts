@@ -4,6 +4,9 @@ import type { Observer } from '../taxonomy/register';
 import { inspectProgress } from '../operations/progress';
 import { selectVisits } from '../operations/visit-range';
 import { calculateCoverage, type Coverage } from './summary';
+import { calculateCoverageRange, type CoverageRange } from './range';
+export { fieldBoard, stationBoard } from './board';
+export type { FieldBoard, StationBoardRow, BoardQuery, BoardAlert, BoardTaxonBand } from './board';
 
 export type CampaignFilter = {
   siteId?: string;
@@ -24,6 +27,8 @@ export type CampaignVisit = {
   siteLabel: string;
   sourceLabel: string;
   coverage: Coverage | undefined;
+  /** Area-based whole-quadrat feasible range under the active source's caliber. */
+  range: CoverageRange | undefined;
   metrics: SurveyMetric[];
   archiveId?: string;
   rawCount: number;
@@ -76,6 +81,15 @@ export function campaignRollup(plan: SurveyPlan, state: Snapshot, filter: Campai
     const coverage = filter.source === 'live'
       ? calculateCoverage(plan, visit.id, state.observations, state.decisions)
       : archived?.coverage;
+    // Live activity reports use this visit's currently accepted areas; filed
+    // reports keep the area slice frozen inside the archive (original caliber).
+    const range = filter.source === 'live'
+      ? calculateCoverageRange(plan, visit.id, state.observations, state.decisions, state.areas)
+      : archived
+        ? archived.range ?? calculateCoverageRange(
+            archived.plan, visit.id, archived.observations, archived.decisions, archived.areas,
+          )
+        : undefined;
     const rawCount = filter.source === 'live'
       ? inspectProgress(plan, state, visit.id).rawRecords
       : (archived?.observations.length ?? 0);
@@ -94,6 +108,7 @@ export function campaignRollup(plan: SurveyPlan, state: Snapshot, filter: Campai
       siteLabel: quadrat.label,
       sourceLabel: archived ? `Archive ${archived.id}` : coverage ? 'Live journal' : 'No filed report',
       coverage,
+      range,
       metrics,
       archiveId: archived?.id,
       rawCount,

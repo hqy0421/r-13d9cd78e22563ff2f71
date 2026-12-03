@@ -13,6 +13,7 @@ const kinds: { id: Kind; label: string }[] = [
   { id: 'origin', label: 'Origins' },
   { id: 'observation', label: 'Readings' },
   { id: 'decision', label: 'Reviews' },
+  { id: 'area', label: 'Areas' },
   { id: 'archive', label: 'Archives' },
 ];
 const viewChoices = [{ id: 'history', label: 'Chronology' }, { id: 'trail', label: 'Record trail' }];

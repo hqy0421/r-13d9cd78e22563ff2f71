@@ -22,13 +22,36 @@ export function campaignTable(rollup: CampaignRollup): string {
   const columns = [
     'site_id', 'site', 'visit_id', 'date', 'source', 'taxon', 'cover_percent', 'sample_count',
     'strata_with_samples', 'planned_cells', 'unresolved_cells', 'missing_cells', 'raw_records',
+    'range_low', 'range_high', 'range_width', 'area_basis',
   ];
-  const rows = rollup.visits.flatMap((row) => row.metrics.map((metric) => [
-    row.visit.quadratId, row.siteLabel, row.visit.id, row.visit.observedOn, row.sourceLabel,
-    metric.taxonId, metric.percent, row.coverage ? metric.samples : undefined,
-    row.coverage ? metric.representedStrata : undefined, row.coverage?.plannedCells,
-    row.coverage?.unresolvedCells.length, row.coverage?.missingCells.length,
-    row.coverage ? row.rawCount : undefined,
+  const rows = rollup.visits.flatMap((row) => row.metrics.map((metric) => {
+    const band = row.range?.species.find((item) => item.taxonId === metric.taxonId);
+    return [
+      row.visit.quadratId, row.siteLabel, row.visit.id, row.visit.observedOn, row.sourceLabel,
+      metric.taxonId, metric.percent, row.coverage ? metric.samples : undefined,
+      row.coverage ? metric.representedStrata : undefined, row.coverage?.plannedCells,
+      row.coverage?.unresolvedCells.length, row.coverage?.missingCells.length, row.rawCount,
+      band ? Number(band.low.toFixed(6)) : undefined,
+      band ? Number(band.high.toFixed(6)) : undefined,
+      band ? Number(band.width.toFixed(6)) : undefined,
+      row.range?.areaSource,
+    ];
+  }));
+  return encodeCsv(columns, rows);
+}
+
+export function boardTable(board: import('../coverage/board').FieldBoard): string {
+  const columns = [
+    'quadrat_id', 'site', 'visit_id', 'date', 'stage', 'revision', 'taxon',
+    'range_low', 'range_high', 'range_width', 'estimate', 'largest_stratum',
+    'largest_has_sample', 'unsampled_strata', 'alerts', 'latest_archive',
+  ];
+  const rows = board.stations.flatMap((station) => station.bands.map((band) => [
+    station.quadratId, station.siteLabel, station.visitId, station.observedOn, station.stage,
+    board.revision, band.taxonId, Number(band.low.toFixed(6)), Number(band.high.toFixed(6)),
+    Number(band.width.toFixed(6)), band.estimate == null ? null : Number(band.estimate.toFixed(6)),
+    band.largestStratumId, band.largestHasSample ? 'yes' : 'no', band.unsampledStrata.join(' '),
+    station.alerts.map((alert) => alert.code).join(' '), station.latestArchive?.id ?? '',
   ]));
   return encodeCsv(columns, rows);
 }

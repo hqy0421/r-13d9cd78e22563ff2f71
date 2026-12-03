@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Share, Text, View } from 'react-native';
 import { campaignRollup, effortForVisits, type CampaignFilter, type CampaignVisit } from '../coverage/dashboard';
+import { formatRange } from '../coverage/range';
 import { campaignTable } from '../evidence/delimited';
 import type { SurveyPlan } from '../design/plan';
 import type { Snapshot } from '../journal/survey';
@@ -75,10 +76,19 @@ function CampaignCard({ visit, onOpen }: { visit: CampaignVisit; onOpen: (id: st
     <Text style={ui.text}>{visit.visit.observedOn} · {visit.sourceLabel}</Text>
     {visit.coverage && <>
       <Text style={ui.text}>{visit.rawCount} original records · {visit.coverage.effectiveCells} effective cells</Text>
-      {visit.metrics.map((metric) => <Text key={metric.taxonId} style={ui.text}>
-        {metric.taxonId} · {metric.percent == null ? 'no estimate' : `${metric.percent.toFixed(1)}%`}
-        {' · '}{metric.samples} cells across {metric.representedStrata} strata
-      </Text>)}
+      {visit.metrics.map((metric) => {
+        const band = visit.range?.species.find((item) => item.taxonId === metric.taxonId);
+        return <View key={metric.taxonId}>
+          <Text style={ui.text}>
+            {metric.taxonId} · {metric.percent == null ? 'no estimate' : `${metric.percent.toFixed(1)}%`}
+            {' · '}{metric.samples} cells across {metric.representedStrata} strata
+          </Text>
+          {band && <Text style={band.width > 1e-9 ? ui.notice : ui.text}>
+            whole-quadrat range {formatRange(band, 1)} · area basis {visit.range?.areaSource}
+            {band.largestHasSample ? '' : ` · largest layer ${band.largestLabel} unsampled`}
+          </Text>}
+        </View>;
+      })}
     </>}
     <Action label={`Open ${visit.visit.id} in Archive`} onPress={() => onOpen(visit.visit.id)} />
   </View>;
